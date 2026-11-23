@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="build" content="__BUILD__">
+<title>ユメアワセ｜夢の館で、見えない仲間と同じ部屋に集まる協力推理ゲーム</title>
+<meta name="description" content="眠り込んだ仲間たちは、夢の館のどこかで目を覚ました。館の形も、仲間の場所も分からない。手探りで地図を作り、全員で同じ部屋に集まって、一緒に目覚めよう。2〜5人で遊べるオンラインの協力推理ゲーム。">
+<meta name="theme-color" content="#0f1026">
+<meta property="og:title" content="ユメアワセ｜夢の館で、見えない仲間と同じ部屋に集まる協力推理ゲーム">
+<meta property="og:description" content="館の形も、仲間の場所も分からない。手探りで地図を作り、全員で同じ部屋に集まって一緒に目覚めよう（2〜5人・登録なし・無料）。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://9qu1.com/yumeawase/ogp.jpg">
+<meta property="og:url" content="https://9qu1.com/yumeawase/">
+<meta property="og:site_name" content="ユメアワセ">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=0.1.0">
+</head>
+<body data-phase="top">
+<div id="sky" aria-hidden="true"></div>
+
+<header class="bar">
+  <button class="logo" id="h-logo" type="button" aria-label="ユメアワセ">
+    <span class="moon" aria-hidden="true"></span><span class="logo-t">ユメアワセ</span>
+  </button>
+  <span id="h-code" class="h-code" hidden></span>
+  <button id="h-rules" class="ghost small" type="button">あそびかた</button>
+</header>
+
+<main>
+  <!-- トップ -->
+  <section id="top" class="view">
+    <div class="hero">
+      <p class="eyebrow">オンライン協力推理ゲーム・2〜5人</p>
+      <h1 class="title">ユメアワセ</h1>
+      <p class="catch">見えない館で、見えない仲間と、<br>同じ部屋で目を覚ませ。</p>
+      <img class="kv" src="kv.jpg" alt="夜の夢の館。ろうそくを持った眠り人たちが別々の部屋を歩き、大鏡から影が出てくる" width="1200" height="800">
+    </div>
+    <div id="t-invite" class="card invite" hidden></div>
+    <div class="card form">
+      <label class="lbl" for="t-name">あなたの名前</label>
+      <input id="t-name" type="text" maxlength="10" autocomplete="nickname" placeholder="10文字まで">
+      <button id="t-create" class="primary big" type="button">🕯️ 部屋をつくる</button>
+      <div class="or"><span>または</span></div>
+      <div class="row">
+        <input id="t-code" type="text" inputmode="numeric" maxlength="4" placeholder="部屋のコード（4桁）" aria-label="部屋のコード">
+        <button id="t-join" class="secondary" type="button">入る</button>
+      </div>
+    </div>
+    <div class="card steps">
+      <h2>どんなゲーム？</h2>
+      <ol>
+        <li><b>眠り人</b>（2〜4人）は、夢の館の別々の部屋で目を覚ます。館の形も、仲間の場所も分からない。</li>
+        <li>一歩ずつ探索して自分の地図を広げ、仲間と話し合って、<b>全員で同じ部屋</b>に集まる。</li>
+        <li><b>館の主</b>（1人・CPU も可）は影を操って眠り人を襲い、<b>ろうそく</b>（残り時間）を削る。</li>
+        <li>全員がそろったと思ったら<b>「目覚めの合図」</b>。同じ部屋にいれば眠り人の勝ち！</li>
+      </ol>
+      <p class="note">通話（Discord など）でしゃべりながら遊ぶのがおすすめ。1人でも、CPU の館の主を相手に眠り人2人を動かして遊べます。</p>
+    </div>
+  </section>
+
+  <!-- ロビー -->
+  <section id="lobby" class="view">
+    <div class="card">
+      <div class="code-line">
+        <span>部屋のコード</span><b id="l-code" class="code">----</b>
+        <button id="l-copy" class="secondary small" type="button">招待リンクをコピー</button>
+      </div>
+      <p class="note">招待リンクを友だちに送ると、名前を入れるだけで入れます。</p>
+    </div>
+    <div class="card">
+      <h2>あつまっている人 <span id="l-count" class="muted"></span></h2>
+      <ul id="l-players" class="players"></ul>
+    </div>
+    <div class="card" id="l-settings"></div>
+    <div id="l-lineup" class="card lineup"></div>
+    <button id="l-start" class="primary big" type="button">🌙 夢をはじめる</button>
+    <p id="l-wait" class="note center" hidden>ホストが始めるのを待っています…</p>
+    <button id="l-leave" class="ghost small center-btn" type="button">部屋を出る</button>
+  </section>
+
+  <!-- ゲーム -->
+  <section id="game" class="view">
+    <div id="g-top" class="g-top"></div>
+    <div id="g-alert"></div>
+    <div id="g-main"></div>
+    <details id="g-logbox" class="card logbox">
+      <summary>できごと <span id="g-lognew" class="muted"></span></summary>
+      <ol id="g-log" class="log"></ol>
+    </details>
+  </section>
+</main>
+
+<!-- あそびかた -->
+<dialog id="rules" class="rules">
+  <form method="dialog"><button class="close" aria-label="閉じる">✕</button></form>
+  <h2>あそびかた</h2>
+  <h3>目的</h3>
+  <p>眠り人は全員で<b>同じ部屋</b>に集まって「目覚めの合図」をすれば勝ち。館の主は、それを<b>ろうそくが燃えつきるまで</b>じゃまできれば勝ち。</p>
+  <h3>はじまり</h3>
+  <ul>
+    <li>館の主が、5×5（眠り人4人なら6×6）の館をこっそり作る。壁・眠り人のはじまりの部屋・<b>大鏡</b>（影が出てくる所）を置く。</li>
+    <li>眠り人は、そのあいだにキャラ（能力）を選ぶ。</li>
+    <li>館の主が眠り人を1人選び、「大鏡からその人の部屋まで影の足で何歩か」を言う。</li>
+  </ul>
+  <h3>1晩の流れ</h3>
+  <ol>
+    <li><b>眠り人の番</b>（全員いっしょ）: 好きなだけ「探索」「移動」「能力」をして、「番を終える」。
+      <ul>
+        <li>探索: まだ分からない方角を調べる（🕯️ −1）。部屋ならそこへ進む。壁ならこの番はもう動けない。</li>
+        <li>移動: 地図で分かっている部屋へは、ただで動ける。</li>
+        <li>能力: キャラの能力（🕯️ −1）。前半1回・後半1回。</li>
+      </ul>
+    </li>
+    <li><b>カードを伏せる</b>: 「うとうと」か「身構える」。全員が「目覚めの合図」に賛成すると、その場で答え合わせ。</li>
+    <li><b>館の主の番</b>: 影の歩数ぶん、影を1歩ずつ動かす。眠り人のいる部屋に入ったら<b>襲える</b>。うとうとなら 🕯️ −3、身構えていれば平気。</li>
+    <li>カードを表に。身構えたのに襲われなかった人は「つかれ」て、次の晩は身構えられない。</li>
+  </ol>
+  <h3>ろうそく</h3>
+  <ul>
+    <li>4本のろうそくが残り時間。1本燃えつきるたびに館が変わる: 1本目→影がふえる、2本目→能力がまた使える、3本目→<b>大影</b>（1〜2歩動き、のみこむと必ず 🕯️ −3）、4本目→次の館の主の番で時間切れ。</li>
+    <li>影のいる部屋に入ると、館の主は「出くわした」と言ってもよい（🕯️ −1。そのかわり、そこに影がいたと分かる）。</li>
+  </ul>
+  <h3>コツ</h3>
+  <ul>
+    <li>仲間の地図は見られる。自分の地図に<b>重ねて</b>、ずらしながら「館の形」を推理しよう。</li>
+    <li>ぶつかった壁が館の外（外壁）なら、館の端にいる手がかりになる。</li>
+  </ul>
+</dialog>
+
+<div id="kicked" class="overlay" hidden>
+  <div class="card center">
+    <p>この席は、別のタブか別の端末で開かれました。</p>
+    <button id="k-resume" class="primary" type="button">この画面で続ける</button>
+  </div>
+</div>
+<div id="band" class="band" hidden></div>
+<div id="toast" class="toast" hidden></div>
+
+<script type="module" src="js/app.js?v=0.1.0"></script>
+</body>
+</html>

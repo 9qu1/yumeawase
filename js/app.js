@@ -204,6 +204,7 @@ $('#l-leave').onclick = () => {
 
 // ---------- state が届いたら ----------
 function onState(st) {
+  if (S && S.phase === 'lobby' && st.phase !== 'lobby') window.kazoe?.('play'); // 遊ばれた回数
   S = st;
   UI.skew = st.now - Date.now();
   $('#h-code').hidden = false;

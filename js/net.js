@@ -3,6 +3,7 @@
 //   本番（予定）: 画面は https://9qu1.com/yumeawase/、通信は https://yumeawase.nakamido.workers.dev（ほかは同じ場所）
 //   切れにくくする仕組み（100ピタ・クニトリ・ウツシエと同じ一式）
 //   ・切れたら 0.5秒から倍にして最大30秒でつなぎ直す（±20% ずらす）。つながったら 'connect'（app.js が rejoin する）
+//   ・つなぎ始めて返事が来ないまま止まったら（電波が悪いとき。切れた知らせも来ない）、4秒→8秒→16秒→20秒で見切って張りなおす
 //   ・画面に戻った / focus / online で resync。2.5秒なにも届かなければ張りなおす（凍った接続・8秒に1回まで）
 //   ・12秒ごとに ping（部屋を起こさずに自動で返る）。30秒なにも届かなければ張りなおす
 //   ・切断が1.5秒続いたら帯を出す（すぐ戻る切断ではちらつかせない）・state が届いたら「つながりました！」
@@ -25,6 +26,8 @@ export const NET = {};
     let code = null;
     let retry = 0;
     let rt = null;
+    let ht = null;  // つなぎ始めの見切りのタイマー
+    let hangs = 0;  // 続けて見切った回数
     let lastRx = 0;
     let downSince = 0;
     let bandT = null;
@@ -52,8 +55,19 @@ export const NET = {};
         return;
       }
       ws = s;
+      // 見切る時間は、続けて見切るたびに倍にする（遅いだけの回線を切り続けないため）
+      clearTimeout(ht);
+      ht = setTimeout(() => {
+        if (ws !== s || s.readyState !== 0) return;
+        hangs++;
+        s.onopen = s.onmessage = s.onclose = s.onerror = null;
+        try { s.close(); } catch (e) { /* もう閉じている */ }
+        lost(s);
+      }, Math.min(20000, 4000 * 2 ** Math.min(hangs, 3)));
       s.onopen = () => {
         if (ws !== s) return;
+        clearTimeout(ht);
+        hangs = 0;
         retry = 0;
         lastRx = Date.now();
         fire('connect');
@@ -177,6 +191,8 @@ export const NET = {};
       code = null;
       kicked = false;
       clearTimeout(rt);
+      clearTimeout(ht);
+      hangs = Math.min(hangs, 1); // 0 に戻すと、遅い回線の人が入り直すたびに4秒で切られる
       clearTimeout(bandT);
       clearTimeout(wdT);
       downSince = 0;
